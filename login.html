@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProDash - تسجيل الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Cairo', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0f172a 100%); padding: 20px; }
+.card { background: #fff; border-radius: 20px; padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+.logo { text-align: center; margin-bottom: 30px; }
+.logo-text { font-size: 34px; font-weight: 700; color: #0f172a; }
+.logo-text span { color: #2563eb; }
+.logo p { font-size: 13px; color: #64748b; margin-top: 6px; }
+label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.input-wrap { position: relative; margin-bottom: 4px; }
+.field-err { font-size: 11px; color: #dc2626; margin: 4px 0 12px; display: none; }
+.field-err.show { display: block; }
+input[type=text], input[type=password] { width: 100%; padding: 12px 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 14px; color: #0f172a; outline: none; background: #f8fafc; transition: border-color .2s, box-shadow .2s; }
+input:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+input.err { border-color: #ef4444; background: rgba(239,68,68,0.04); box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+.eye-btn { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 18px; color: #94a3b8; }
+.error { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #dc2626; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 16px; text-align: center; }
+.btn-login { width: 100%; padding: 13px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-family: 'Cairo', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s; margin-top: 8px; }
+.btn-login:hover { background: #1d4ed8; }
+.btn-login:disabled { background: #93c5fd; cursor: not-allowed; }
+.hint { margin-top: 22px; background: #f1f5f9; border-radius: 10px; padding: 14px; font-size: 12px; color: #64748b; text-align: center; line-height: 2; }
+.hint strong { color: #0f172a; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="logo-text">Pro<span>Dash</span></div>
+    <p>لوحة الإدارة الاحترافية</p>
+  </div>
+
+  <label for="inp-user">اسم المستخدم</label>
+  <div class="input-wrap">
+    <input type="text" id="inp-user" placeholder="أدخل اسم المستخدم" autocomplete="username">
+  </div>
+  <div class="field-err" id="err-user"></div>
+
+  <label for="inp-pass">كلمة المرور</label>
+  <div class="input-wrap">
+    <input type="password" id="inp-pass" placeholder="أدخل كلمة المرور" style="padding-left:42px" autocomplete="current-password">
+    <button class="eye-btn" id="eye-btn" type="button">👁️</button>
+  </div>
+  <div class="field-err" id="err-pass"></div>
+
+  <div class="error" id="err-box"></div>
+  <button class="btn-login" id="btn-login">تسجيل الدخول</button>
+
+  <div class="hint">
+    <strong>بيانات تجريبية:</strong><br>
+    المستخدم: <strong>admin</strong> &nbsp;|&nbsp; كلمة المرور: <strong>1234</strong>
+  </div>
+</div>
+
+<script>
+if (localStorage.getItem('pd_logged') === '1') window.location.href = 'index.html';
+
+// Toggle password visibility
+document.getElementById('eye-btn').addEventListener('click', function() {
+  const inp = document.getElementById('inp-pass');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  this.textContent = inp.type === 'password' ? '👁️' : '🙈';
+});
+
+// Clear field error on typing
+document.getElementById('inp-user').addEventListener('input', function() {
+  this.classList.remove('err');
+  document.getElementById('err-user').classList.remove('show');
+  document.getElementById('err-box').style.display = 'none';
+});
+document.getElementById('inp-pass').addEventListener('input', function() {
+  this.classList.remove('err');
+  document.getElementById('err-pass').classList.remove('show');
+  document.getElementById('err-box').style.display = 'none';
+});
+
+// Enter key support
+['inp-user','inp-pass'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+});
+document.getElementById('btn-login').addEventListener('click', login);
+
+function setFieldErr(inputId, errId, msg) {
+  const inp = document.getElementById(inputId);
+  const err = document.getElementById(errId);
+  inp.classList.add('err');
+  err.textContent = '⚠ ' + msg;
+  err.classList.add('show');
+}
+
+function login() {
+  const userInp = document.getElementById('inp-user');
+  const passInp = document.getElementById('inp-pass');
+  const user = userInp.value.trim();
+  const pass = passInp.value.trim(); // trim to catch spaces-only
+  const err  = document.getElementById('err-box');
+  const btn  = document.getElementById('btn-login');
+
+  // reset
+  [userInp, passInp].forEach(i => i.classList.remove('err'));
+  ['err-user','err-pass'].forEach(id => document.getElementById(id).classList.remove('show'));
+  err.style.display = 'none';
+
+  let valid = true;
+
+  if (!user) {
+    setFieldErr('inp-user', 'err-user', 'اسم المستخدم مطلوب');
+    valid = false;
+  } else if (user.length < 3) {
+    setFieldErr('inp-user', 'err-user', 'الحد الأدنى 3 أحرف');
+    valid = false;
+  }
+
+  if (!pass) {
+    setFieldErr('inp-pass', 'err-pass', 'كلمة المرور مطلوبة');
+    valid = false;
+  } else if (pass.length < 4) {
+    setFieldErr('inp-pass', 'err-pass', 'الحد الأدنى 4 أحرف');
+    valid = false;
+  }
+
+  if (!valid) return;
+
+  // Check credentials
+  const accounts = [
+    { user: 'admin', pass: '1234' },
+    { user: 'Admin', pass: '1234' },
+  ];
+
+  if (accounts.find(a => a.user === user && a.pass === pass)) {
+    btn.textContent = '✅ جاري الدخول...';
+    btn.disabled = true;
+    localStorage.setItem('pd_logged', '1');
+    localStorage.setItem('pd_user', user);
+    setTimeout(() => window.location.href = 'index.html', 800);
+  } else {
+    err.textContent = '❌ اسم المستخدم أو كلمة المرور غلط';
+    err.style.display = 'block';
+    passInp.value = '';
+    passInp.focus();
+  }
+}
+</script>
+</body>
+</html>
